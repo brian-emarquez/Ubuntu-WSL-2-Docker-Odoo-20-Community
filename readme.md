@@ -222,3 +222,4 @@ Actualiza Windows (Windows Update) y vuelve a intentarlo. También puedes instal
 cd ~/odoo20
 docker compose down -v
 ```
+
