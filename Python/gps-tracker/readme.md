@@ -147,4 +147,3 @@ pip install "psycopg[binary]"
 export DATABASE_URL="postgresql+psycopg://usuario:clave@localhost:5432/gps"
 uvicorn app.main:app --reload
 ```
-

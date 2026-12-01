@@ -4,11 +4,19 @@ Uso (con la API corriendo):
     python simulador.py
 """
 import random
+import sys
 import time
 
-import httpx
+try:
+    import httpx
+except ModuleNotFoundError:
+    sys.exit(
+        "Falta 'httpx'. Activa el entorno virtual e instala dependencias:\n"
+        "    .\\venv\\Scripts\\activate\n"
+        "    pip install -r requirements.txt"
+    )
 
-API = "http://localhost:8000"
+API = "http://127.0.0.1:8000"
 UNIDADES = [
     ("V1A-101", "Juan Pérez"),
     ("V1B-202", "María Quispe"),
@@ -30,8 +38,25 @@ def asegurar_vehiculos(cliente: httpx.Client) -> list[dict]:
     return vehiculos
 
 
+def esperar_api(cliente: httpx.Client) -> None:
+    """Espera a que la API responda antes de empezar."""
+    avisado = False
+    while True:
+        try:
+            cliente.get(f"{API}/vehiculos").raise_for_status()
+            return
+        except httpx.HTTPError:
+            if not avisado:
+                print(f"No se puede conectar a la API en {API}.")
+                print("Inicia la API en otra terminal: uvicorn app.main:app --reload")
+                print("Reintentando cada 3 s... (Ctrl+C para salir)")
+                avisado = True
+            time.sleep(3)
+
+
 def main():
     with httpx.Client(timeout=5) as cliente:
+        esperar_api(cliente)
         vehiculos = asegurar_vehiculos(cliente)
         # Cada carro arranca en un punto cercano al centro
         pos = {
@@ -46,10 +71,17 @@ def main():
                 lon += random.uniform(-0.0008, 0.0008)
                 pos[v["id"]] = [lat, lon]
                 datos = {"latitud": lat, "longitud": lon, "velocidad": round(random.uniform(0, 60), 1)}
-                cliente.post(f"{API}/vehiculos/{v['id']}/posiciones", json=datos)
-                print(f"{v['placa']}: {lat:.5f}, {lon:.5f}  {datos['velocidad']} km/h")
+                try:
+                    r = cliente.post(f"{API}/vehiculos/{v['id']}/posiciones", json=datos)
+                    r.raise_for_status()
+                    print(f"{v['placa']}: {lat:.5f}, {lon:.5f}  {datos['velocidad']} km/h")
+                except httpx.HTTPError as e:
+                    print(f"{v['placa']}: error al enviar posición ({e})")
             time.sleep(3)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nSimulador detenido.")
