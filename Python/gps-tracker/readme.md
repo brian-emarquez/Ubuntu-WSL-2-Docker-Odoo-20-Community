@@ -1,14 +1,15 @@
 ## GPS
 
-Registra vehículos (placa, conductor, estado).
-Recibe posiciones GPS enviadas por el carro o por el celular del conductor.
-Muestra la última ubicación de cada unidad.
-Devuelve el historial de ruta, con filtro por fechas.
-Incluye un mapa en vivo (Leaflet + OpenStreetMap) que se actualiza cada 5 segundos.
-Incluye un simulador de 3 carros moviéndose por Arequipa.
+- Registra vehículos (placa, conductor, estado).
+- Recibe posiciones GPS enviadas por el carro o por el celular del conductor.
+- Muestra la última ubicación de cada unidad.
+- Devuelve el historial de ruta, con filtro por fechas.
+- Incluye un mapa en vivo (Leaflet + OpenStreetMap) que se actualiza cada 5 segundos.
+- Incluye un simulador de 3 carros moviéndose por Arequipa.
 
 ## Estructura
 
+```bash
 gps-tracker/
 ├── app/
 │   ├── main.py            # arranque de la app
@@ -21,3 +22,15 @@ gps-tracker/
 ├── static/index.html      # mapa en vivo
 ├── simulador.py           # carros falsos enviando GPS
 └── requirements.txt
+```
+
+## Init
+
+```bash
+cd gps-tracker
+python3 -m venv venv
+source venv/bin/activate          # en Windows CMD: venv\Scripts\activate
+pip install -r requirements.txt
+
+uvicorn app.main:app --reload
+```
