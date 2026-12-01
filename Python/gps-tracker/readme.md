@@ -29,8 +29,13 @@ gps-tracker/
 ```bash
 cd gps-tracker
 python3 -m venv venv
-source venv/bin/activate          # en Windows CMD: venv\Scripts\activate
+source venv/bin/activate          
+# venv\Scripts\activate    |    en Windows CMD: # 
+# Windows (PowerShell):    |    .\venv\Scripts\Activate.ps1
+# Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
 pip install -r requirements.txt
 
 uvicorn app.main:app --reload
 ```
+
