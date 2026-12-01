@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa en vivo - GPS Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; display: flex; height: 100vh; }
+    #panel { width: 280px; padding: 12px; overflow-y: auto; border-right: 1px solid #ddd; }
+    #mapa { flex: 1; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    .unidad { padding: 8px; border: 1px solid #eee; border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
+    .unidad:hover { background: #f5f5f5; }
+    .placa { font-weight: bold; }
+    .sub { font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <h2>🚚 Unidades</h2>
+    <div class="sub">Se actualiza cada 5 s. Clic en una unidad para ver su ruta.</div>
+    <div id="lista" style="margin-top:10px"></div>
+  </div>
+  <div id="mapa"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const mapa = L.map("mapa").setView([-16.3989, -71.535], 14); // Arequipa
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
+    }).addTo(mapa);
+
+    const marcadores = {};
+    let lineaRuta = null;
+
+    async function actualizar() {
+      const datos = await fetch("/tracking/en-vivo").then(r => r.json());
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      for (const { vehiculo, posicion } of datos) {
+        const div = document.createElement("div");
+        div.className = "unidad";
+        div.innerHTML = `<div class="placa">${vehiculo.placa}</div>
+          <div class="sub">${vehiculo.conductor}</div>
+          <div class="sub">${posicion
+            ? `${posicion.velocidad.toFixed(1)} km/h · ${new Date(posicion.fecha).toLocaleTimeString()}`
+            : "Sin señal todavía"}</div>`;
+        div.onclick = () => verRuta(vehiculo.id);
+        lista.appendChild(div);
+
+        if (!posicion) continue;
+        const punto = [posicion.latitud, posicion.longitud];
+        const texto = `<b>${vehiculo.placa}</b><br>${vehiculo.conductor}<br>${posicion.velocidad.toFixed(1)} km/h`;
+        if (marcadores[vehiculo.id]) {
+          marcadores[vehiculo.id].setLatLng(punto).setPopupContent(texto);
+        } else {
+          marcadores[vehiculo.id] = L.marker(punto).addTo(mapa).bindPopup(texto);
+        }
+      }
+    }
+
+    async function verRuta(id) {
+      const ruta = await fetch(`/vehiculos/${id}/ruta`).then(r => r.json());
+      if (lineaRuta) mapa.removeLayer(lineaRuta);
+      if (!ruta.length) return;
+      lineaRuta = L.polyline(ruta.map(p => [p.latitud, p.longitud]), { color: "red" }).addTo(mapa);
+      mapa.fitBounds(lineaRuta.getBounds());
+    }
+
+    actualizar();
+    setInterval(actualizar, 5000);
+  </script>
+</body>
+</html>
