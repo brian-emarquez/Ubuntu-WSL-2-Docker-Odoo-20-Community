@@ -6,9 +6,7 @@ Manual paso a paso, rápido y sencillo, para tener **Odoo 20 Community** corrien
 
 ## ✅ Requisitos
 
-- Windows 10 (versión 2004 o superior) o Windows 11
-- Conexión a internet
-- Al menos 8 GB de RAM (recomendado)
+- Windows 10 , 11
 - Virtualización activada en la BIOS (casi siempre ya viene activada)
 
 ---
