@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Lista -->
+    <record id="view_producto_no_apto_list" model="ir.ui.view">
+        <field name="name">producto.no.apto.list</field>
+        <field name="model">producto.no.apto</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'pendiente'"
+                  decoration-success="state == 'reparado'"
+                  decoration-danger="state in ('rechazado', 'destruido')"
+                  decoration-muted="state == 'borrador'">
+                <field name="name"/>
+                <field name="fecha"/>
+                <field name="product_id"/>
+                <field name="motivo"/>
+                <field name="cantidad"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="valor_perdida" sum="Total"/>
+                <field name="responsable_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pendiente'"
+                       decoration-success="state in ('aprobado', 'reparado')"
+                       decoration-danger="state in ('rechazado', 'destruido')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Formulario -->
+    <record id="view_producto_no_apto_form" model="ir.ui.view">
+        <field name="name">producto.no.apto.form</field>
+        <field name="model">producto.no.apto</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_enviar" type="object" string="Enviar a Comercial"
+                            class="btn-primary" invisible="state != 'borrador'"/>
+                    <button name="action_aprobar" type="object" string="Aprobar"
+                            class="btn-primary" invisible="state != 'pendiente'"/>
+                    <button name="action_rechazar" type="object" string="Rechazar"
+                            invisible="state != 'pendiente'"/>
+                    <button name="action_finalizar" type="object" string="Marcar como reparado"
+                            class="btn-primary" invisible="state != 'aprobado' or motivo != 'reparar'"/>
+                    <button name="action_finalizar" type="object" string="Registrar destrucción"
+                            class="btn-primary" invisible="state != 'aprobado' or motivo == 'reparar'"/>
+                    <button name="action_borrador" type="object" string="Volver a borrador"
+                            invisible="state != 'rechazado'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="borrador,pendiente,aprobado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Producto">
+                            <field name="product_id" readonly="state != 'borrador'"/>
+                            <field name="cantidad" readonly="state != 'borrador'"/>
+                            <field name="motivo" readonly="state != 'borrador'"/>
+                            <field name="fecha" readonly="state != 'borrador'"/>
+                        </group>
+                        <group string="Valorización">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="costo_unitario" readonly="state != 'borrador'"/>
+                            <field name="valor_perdida"/>
+                            <field name="responsable_id" widget="many2one_avatar_user"/>
+                            <field name="aprobado_por_id" invisible="not aprobado_por_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Descripción">
+                            <field name="descripcion" placeholder="Describe el daño o problema del producto..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Búsqueda -->
+    <record id="view_producto_no_apto_search" model="ir.ui.view">
+        <field name="name">producto.no.apto.search</field>
+        <field name="model">producto.no.apto</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="responsable_id"/>
+                <filter name="mis_registros" string="Mis registros"
+                        domain="[('responsable_id', '=', uid)]"/>
+                <filter name="pendientes" string="Pendientes de aprobación"
+                        domain="[('state', '=', 'pendiente')]"/>
+                <separator/>
+                <filter name="para_reparar" string="Para reparar"
+                        domain="[('motivo', '=', 'reparar')]"/>
+                <group>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_motivo" string="Clasificación" context="{'group_by': 'motivo'}"/>
+                    <filter name="group_producto" string="Producto" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="action_producto_no_apto" model="ir.actions.act_window">
+        <field name="name">Productos No Aptos</field>
+        <field name="res_model">producto.no.apto</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra tu primer producto no apto para venta</p>
+        </field>
+    </record>
+
+    <!-- Menús -->
+    <menuitem id="menu_productos_no_aptos_root" name="Productos No Aptos" sequence="50"/>
+    <menuitem id="menu_productos_no_aptos" name="Registros"
+              parent="menu_productos_no_aptos_root"
+              action="action_producto_no_apto" sequence="10"/>
+</odoo>
