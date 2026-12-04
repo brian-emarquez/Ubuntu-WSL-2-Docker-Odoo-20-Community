@@ -50,3 +50,10 @@ python odoo-bin -c C:\odoo\odoo.conf --logfile= --dev=all
 ```bash
 New-NetFirewallRule -DisplayName "Odoo 8069" -Direction Inbound -Protocol TCP -LocalPort 8069 -Action Allow
 ```
+
+
+_Abrir Puestos_
+
+```bash
+New-NetFirewallRule -DisplayName "Odoo 8069" -Direction Inbound -Protocol TCP -LocalPort 8069 -Action Allow -Profile Any
+```
