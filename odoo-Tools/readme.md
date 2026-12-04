@@ -57,9 +57,10 @@ _Abrir Puestos_
 ```bash
 New-NetFirewallRule -DisplayName "Odoo 8069" -Direction Inbound -Protocol TCP -LocalPort 8069 -Action Allow -Profile Any
 ```
+---
 
 
-_Correcion de usuario_
+## Correcion de usuario_
 
 Arreglar el admin desde la consola de Odoo
 
