@@ -67,51 +67,66 @@ Arreglar el admin desde la consola de Odoo
 1. Abre PowerShell y ejecuta estas tres líneas:
 
 powershell
+
+```bash
 cd C:\odoo\odoo20
 .\venv\Scripts\Activate.ps1
 python odoo-bin shell -c C:\odoo\odoo.conf -d odoo_dev --logfile=
+```
 
 Espera a que aparezca >>>. Esa es la consola de Odoo. Odoo puede seguir corriendo en la otra ventana, no hace falta detenerlo.
 
 2. Busca al admin. Escribe esto y presiona Enter:
 
 python
+```bash
 admin = env.ref('base.user_admin')
+```
 
 Luego:
 
 python
+```bash
 admin.login
+```
 
 Te mostrará el usuario con el que debes entrar, por ejemplo 'admin' o tu correo. Anótalo.
 
 3. Devuélvele los permisos de administrador. Escribe esta línea completa y presiona Enter:
 
 python
+```bash
 admin.write({'group_ids': [(3, env.ref('base.group_portal').id), (4, env.ref('base.group_user').id), (4, env.ref('base.group_system').id)]})
-
+```
 Si sale un error que menciona group_ids, escribe la misma línea pero con groups_id en lugar de group_ids.
 
 4. Ponle una contraseña nueva:
 
 python
+```bash
 admin.password = 'Admin2026'
+```
 
 5. Guarda los cambios. Si te saltas este paso, no se guarda nada:
 
 python
+```bash
 env.cr.commit()
+```
 
 6. Sal de la consola:
 
 python
+```bash
 exit()
+```
 
 7. Entra de nuevo. Abre una ventana de incógnito y ve a http://localhost:8069/web/login:
 
 Usuario: el que anotaste en el paso 2
+```bash
 Contraseña: Admin2026
-
+```
 Ahora deberías entrar al panel normal de Odoo. Luego cambia esa contraseña desde Mi perfil.
 
 Si algún paso muestra un error en rojo, mándame la captura de la consola.
